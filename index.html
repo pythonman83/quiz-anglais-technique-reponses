@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quiz d'anglais technique pour le Titre Professionnel Développeur Web et Web Mobile - Niveau 5">
+  <meta name="author" content="Candidat DWWM">
+  <meta name="keywords" content="anglais technique, développeur web, titre professionnel, quiz, DWWM">
+  
+  <title>Quiz Anglais Technique - Titre Pro DWWM</title>
+
+  <!-- Bootstrap 5.3.0 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome pour les icônes -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- jsPDF pour la génération de PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --danger-gradient: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --dark-bg: #1a1a2e;
+      --card-bg: #16213e;
+      --text-light: #e4e4e4;
+      --shadow: 0 10px 40px rgba(0,0,0,0.3);
+      --border-radius: 15px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animation de fond avec particules */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float 15s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+    }
+
+    /* Header */
+    .header {
+      background: var(--primary-gradient);
+      padding: 2rem 0;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      margin: 0;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+      opacity: 0.9;
+    }
+
+    /* Timer */
+    .timer-container {
+      background: rgba(235, 51, 73, 0.2);
+      border: 2px solid rgba(235, 51, 73, 0.5);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      margin: 2rem 0;
+      text-align: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .timer-container.warning {
+      background: rgba(255, 165, 0, 0.2);
+      border-color: rgba(255, 165, 0, 0.5);
+      animation: pulseWarning 1s infinite;
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .timer-container.danger {
+      background: rgba(235, 51, 73, 0.3);
+      border-color: rgba(235, 51, 73, 0.8);
+      animation: pulseDanger 0.5s infinite;
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .timer-display {
+      font-size: 3rem;
+      font-weight: 900;
+      font-family: 'Courier New', monospace;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+
+    .timer-label {
+      font-size: 1.2rem;
+      margin-top: 0.5rem;
+      font-weight: 600;
+    }
+
+    .timer-controls {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Carte de question */
+    .question-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      margin: 2rem 0;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .question-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+    }
+
+    .question-number {
+      display: inline-block;
+      background: var(--primary-gradient);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .question-category {
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      margin-left: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--info-gradient);
+      color: white;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      line-height: 1.5;
+    }
+
+    .question-context {
+      background: rgba(79, 172, 254, 0.1);
+      border-left: 4px solid #4facfe;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 5px;
+      font-style: italic;
+      color: #b0c4de;
+    }
+
+    /* Options de réponse */
+    .answer-option {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--border-radius);
+      padding: 1rem 1.5rem;
+      margin: 0.8rem 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: visible;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      width: 100%;
+      color: #ffffff;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      min-height: 50px;
+      word-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .answer-option .option-letter {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: #667eea;
+      min-width: 20px;
+    }
+
+    .answer-option .option-text {
+      flex: 1;
+      color: #ffffff;
+    }
+
+    .answer-option:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(102, 126, 234, 0.5);
+      transform: translateX(10px);
+    }
+
+    .answer-option.selected {
+      background: rgba(102, 126, 234, 0.3);
+      border-color: #667eea;
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .answer-option.correct {
+      background: rgba(56, 239, 125, 0.2);
+      border-color: #38ef7d;
+      animation: correctPulse 0.5s ease-out;
+    }
+
+    .answer-option.correct .option-letter {
+      color: #38ef7d;
+    }
+
+    .answer-option.incorrect {
+      background: rgba(235, 51, 73, 0.2);
+      border-color: #eb3349;
+      animation: incorrectShake 0.5s ease-out;
+    }
+
+    .answer-option.incorrect .option-letter {
+      color: #eb3349;
+    }
+
+    @keyframes correctPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes incorrectShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    /* Bouton afficher réponse */
+    .btn-show-answer {
+      background: var(--info-gradient);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 0.8rem 1.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+      font-size: 1rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .btn-show-answer:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+    }
+
+    /* Détails de la réponse */
+    .answer-details {
+      background: rgba(56, 239, 125, 0.1);
+      border-left: 4px solid #38ef7d;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease-out;
+    }
+
+    .answer-details.show {
+      max-height: 1000px;
+    }
+
+    .answer-details h4 {
+      color: #38ef7d;
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .answer-details ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .answer-details li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      color: var(--text-light);
+    }
+
+    .answer-details li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #38ef7d;
+      font-weight: 900;
+    }
+
+    /* Statistiques */
+    .stats-container {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      margin: 3rem 0;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stats-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 2rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 900;
+      background: var(--success-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-top: 0.5rem;
+      font-weight: 600;
+    }
+
+    /* Boutons d'action */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 50px;
+      padding: 1rem 2rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .btn-action:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    .btn-reset {
+      background: var(--danger-gradient);
+    }
+
+    .btn-export {
+      background: var(--success-gradient);
+    }
+
+    .btn-print {
+      background: var(--info-gradient);
+    }
+
+    .btn-pdf {
+      background: var(--warning-gradient);
+    }
+
+    .btn-start {
+      background: var(--success-gradient);
+    }
+
+    .btn-pause {
+      background: var(--warning-gradient);
+    }
+
+    .btn-stop {
+      background: var(--danger-gradient);
+    }
+
+    /* Badge de progression */
+    .progress-badge {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--primary-gradient);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 50px;
+      box-shadow: var(--shadow);
+      font-weight: 700;
+      z-index: 999;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Bouton retour en haut */
+    #scrollTopBtn {
+      position: fixed;
+      bottom: 6rem;
+      right: 2rem;
+      display: none;
+      background: var(--success-gradient);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      z-index: 999;
+      transition: all 0.3s ease;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #scrollTopBtn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(56, 239, 125, 0.4);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-bg);
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .footer p {
+      margin: 0.5rem 0;
+      opacity: 0.7;
+    }
+
+    /* Status */
+    .quiz-status {
+      background: rgba(56, 239, 125, 0.2);
+      border: 1px solid rgba(56, 239, 125, 0.3);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .header p {
+        font-size: 1rem;
+      }
+      
+      .timer-display {
+        font-size: 2rem;
+      }
+      
+      .question-text {
+        font-size: 1.1rem;
+      }
+      
+      .answer-option {
+        padding: 0.9rem 1.2rem;
+        font-size: 0.95rem;
+      }
+      
+      .stat-number {
+        font-size: 2rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .btn-action {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .progress-badge {
+        bottom: 1rem;
+        right: 1rem;
+        padding: 0.8rem 1.2rem;
+        font-size: 0.9rem;
+      }
+      
+      #scrollTopBtn {
+        bottom: 5rem;
+        right: 1rem;
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Impression */
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+      
+      .header, .timer-container, .stats-container, .action-buttons, 
+      .progress-badge, #scrollTopBtn, .footer {
+        display: none !important;
+      }
+      
+      .question-card {
+        page-break-inside: avoid;
+        background: white;
+        border: 1px solid #ccc;
+        box-shadow: none;
+        color: black;
+      }
+      
+      .answer-details {
+        max-height: none !important;
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Particules animées -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container text-center">
+      <h1><i class="fas fa-language"></i> Quiz Anglais Technique DWWM</h1>
+      <p>Technical English for Web Developers - 30 minutes</p>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <div class="container my-5">
+    
+    <!-- Status du chargement -->
+    <div class="quiz-status" id="quiz-status">
+      <i class="fas fa-check-circle"></i> <span id="status-text">Chargement en cours...</span>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-container" id="timer-container">
+      <div class="timer-display" id="timer-display">30:00</div>
+      <div class="timer-label">Temps restant</div>
+      <div class="timer-controls">
+        <button class="btn-action btn-start" id="btn-start" onclick="startTimer()">
+          <i class="fas fa-play"></i> Démarrer le quiz
+        </button>
+        <button class="btn-action btn-pause" id="btn-pause" onclick="pauseTimer()" style="display: none;">
+          <i class="fas fa-pause"></i> Pause
+        </button>
+        <button class="btn-action btn-stop" id="btn-stop" onclick="stopTimer()" style="display: none;">
+          <i class="fas fa-stop"></i> Terminer
+        </button>
+      </div>
+    </div>
+
+    <!-- Questions -->
+    <div id="questions-container"></div>
+
+    <!-- Statistiques -->
+    <div class="container my-5">
+      <div class="stats-container">
+        <h2 class="stats-title"><i class="fas fa-chart-bar"></i> Vos Résultats</h2>
+        
+        <div class="row g-4">
+          <div class="col-md-3 col-sm-6">
+            <div class="stat-item">
+              <div class="stat-number" id="stat-total">0</div>
+              <div class="stat-label">Questions Totales</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="stat-item">
+              <div class="stat-number" id="stat-answered">0</div>
+              <div class="stat-label">Questions Répondues</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="stat-item">
+              <div class="stat-number" id="stat-correct">0</div>
+              <div class="stat-label">Réponses Correctes</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="stat-item">
+              <div class="stat-number" id="stat-percentage">0%</div>
+              <div class="stat-label">Taux de Réussite</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons d'action -->
+      <div class="action-buttons">
+        <button class="btn-action btn-reset" onclick="resetQuiz()">
+          <i class="fas fa-redo"></i> Réinitialiser
+        </button>
+        <button class="btn-action btn-export" onclick="exportResults()">
+          <i class="fas fa-download"></i> Exporter JSON
+        </button>
+        <button class="btn-action btn-pdf" onclick="downloadPDF()">
+          <i class="fas fa-file-pdf"></i> Télécharger PDF
+        </button>
+        <button class="btn-action btn-print" onclick="printQuiz()">
+          <i class="fas fa-print"></i> Imprimer
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bouton retour en haut -->
+  <button id="scrollTopBtn" title="Retour en haut">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <!-- Badge de progression -->
+  <div class="progress-badge" id="progress-badge">
+    <i class="fas fa-tasks"></i> <span id="progress-text">0/30</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; <span id="currentYear"></span> - Quiz Anglais Technique DWWM</p>
+      <p>Titre Professionnel Développeur Web et Web Mobile - Niveau 5</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5.3.0 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ========================================
+    // BASE DE DONNÉES DES QUESTIONS
+    // ========================================
+
+    const questionsData = [
+      {
+        id: 1,
+        category: "Technical Vocabulary",
+        question: "What does 'debugging' mean in software development?",
+        options: [
+          "Adding new features to a program",
+          "Finding and fixing errors in code",
+          "Deploying code to production",
+          "Writing documentation"
+        ],
+        correct: 1,
+        explanation: "Debugging is the process of identifying, analyzing, and removing errors (bugs) from software code.",
+        details: [
+          "Debug = remove bugs (errors) from code",
+          "Common tools: browser DevTools, VS Code debugger, console.log()",
+          "Etymology: 'bug' comes from a real moth found in a computer in 1947",
+          "Key techniques: breakpoints, step-through execution, logging"
+        ]
+      },
+      {
+        id: 2,
+        category: "Git & Version Control",
+        question: "What does 'to commit' mean in Git?",
+        options: [
+          "To delete a branch",
+          "To save changes to the local repository",
+          "To upload code to the server",
+          "To merge two branches"
+        ],
+        correct: 1,
+        explanation: "A commit in Git saves a snapshot of your changes to the local repository with a descriptive message.",
+        details: [
+          "Command: git commit -m 'message'",
+          "Creates a permanent record of changes",
+          "Each commit has a unique ID (hash)",
+          "Best practice: write clear, descriptive commit messages",
+          "Commits are local until you 'push' to remote"
+        ]
+      },
+      {
+        id: 3,
+        category: "Technical Vocabulary",
+        question: "What is a 'framework' in web development?",
+        options: [
+          "A physical structure for computers",
+          "A pre-built foundation of code that provides structure",
+          "A type of database",
+          "A testing methodology"
+        ],
+        correct: 1,
+        explanation: "A framework is a pre-built collection of code, libraries, and tools that provides a structure for building applications more efficiently.",
+        details: [
+          "Examples: React, Angular, Vue (front-end), Laravel, Django (back-end)",
+          "Provides reusable components and conventions",
+          "Speeds up development time",
+          "Different from libraries: frameworks call your code (Inversion of Control)",
+          "Choose based on project needs and team expertise"
+        ]
+      },
+      {
+        id: 4,
+        category: "API & Web Services",
+        question: "What does API stand for?",
+        options: [
+          "Advanced Programming Interface",
+          "Application Programming Interface",
+          "Automated Protocol Integration",
+          "Applied Program Instruction"
+        ],
+        correct: 1,
+        explanation: "API stands for Application Programming Interface - it's a set of rules that allows different software applications to communicate with each other.",
+        details: [
+          "Allows different systems to exchange data",
+          "Common types: REST API, GraphQL, SOAP",
+          "Uses HTTP methods: GET, POST, PUT, DELETE",
+          "Returns data usually in JSON or XML format",
+          "Examples: Google Maps API, Twitter API, payment gateways"
+        ]
+      },
+      {
+        id: 5,
+        category: "Front-end Development",
+        question: "What does 'responsive design' mean?",
+        options: [
+          "A website that loads quickly",
+          "A website that adapts to different screen sizes",
+          "A website with interactive animations",
+          "A website that responds to user clicks"
+        ],
+        correct: 1,
+        explanation: "Responsive design means creating websites that automatically adapt and look good on all devices (desktop, tablet, mobile).",
+        details: [
+          "Uses CSS media queries to adjust layout",
+          "Mobile-first approach is recommended",
+          "Flexible grids and images",
+          "Common breakpoints: 320px, 768px, 1024px, 1200px",
+          "Test on real devices, not just browser resize"
+        ]
+      },
+      {
+        id: 6,
+        category: "Database & Backend",
+        question: "What does SQL stand for?",
+        options: [
+          "Simple Query Language",
+          "Structured Query Language",
+          "Standard Question Logic",
+          "System Query Library"
+        ],
+        correct: 1,
+        explanation: "SQL stands for Structured Query Language - it's used to communicate with and manage relational databases.",
+        details: [
+          "Used to create, read, update, delete data (CRUD)",
+          "Common commands: SELECT, INSERT, UPDATE, DELETE",
+          "Popular databases: MySQL, PostgreSQL, SQL Server",
+          "Supports JOIN operations to combine tables",
+          "Case-insensitive but UPPERCASE convention for keywords"
+        ]
+      },
+      {
+        id: 7,
+        category: "Technical Vocabulary",
+        question: "What is 'deployment' in software development?",
+        options: [
+          "Writing code",
+          "Testing the application",
+          "Making the application available to users",
+          "Backing up data"
+        ],
+        correct: 2,
+        explanation: "Deployment is the process of releasing and making your application available for use in a production environment.",
+        details: [
+          "Moves code from development to production",
+          "Common platforms: Netlify, Vercel, AWS, Heroku",
+          "Can be manual or automated (CI/CD)",
+          "Includes steps: build, test, deploy",
+          "Rollback: reverting to previous version if issues occur"
+        ]
+      },
+      {
+        id: 8,
+        category: "Agile & Methodology",
+        question: "What is a 'sprint' in Agile development?",
+        options: [
+          "A very fast coding session",
+          "A short, fixed time period for completing work",
+          "A type of testing",
+          "A deployment strategy"
+        ],
+        correct: 1,
+        explanation: "A sprint is a fixed time period (usually 1-4 weeks) during which a team works to complete a set amount of work in Agile methodology.",
+        details: [
+          "Typically 2 weeks long",
+          "Includes: planning, daily standups, review, retrospective",
+          "Team commits to deliverables at start",
+          "Goal: deliver working software incrementally",
+          "Part of Scrum framework"
+        ]
+      },
+      {
+        id: 9,
+        category: "Technical Vocabulary",
+        question: "What does 'deprecated' mean when referring to code?",
+        options: [
+          "Code that is very valuable",
+          "Code that is no longer recommended and may be removed",
+          "Code that is well-documented",
+          "Code that runs slowly"
+        ],
+        correct: 1,
+        explanation: "Deprecated code is outdated and no longer recommended for use. It may be removed in future versions.",
+        details: [
+          "Still works but discouraged",
+          "Documentation shows alternatives",
+          "Will likely be removed in future updates",
+          "Example: var in JavaScript (use let/const instead)",
+          "Check documentation for migration guides"
+        ]
+      },
+      {
+        id: 10,
+        category: "Security",
+        question: "What does XSS stand for in web security?",
+        options: [
+          "Extra Security System",
+          "Cross-Site Scripting",
+          "Extended Server Security",
+          "External Style Sheets"
+        ],
+        correct: 1,
+        explanation: "XSS (Cross-Site Scripting) is a security vulnerability where attackers inject malicious scripts into web pages viewed by other users.",
+        details: [
+          "Attackers inject malicious JavaScript",
+          "Can steal cookies, session tokens, sensitive data",
+          "Prevention: sanitize user input, escape output",
+          "Use Content Security Policy (CSP) headers",
+          "Validate and encode data on both client and server"
+        ]
+      },
+      {
+        id: 11,
+        category: "Front-end Development",
+        question: "What does DOM stand for?",
+        options: [
+          "Data Object Model",
+          "Document Object Model",
+          "Dynamic Online Module",
+          "Digital Operation Method"
+        ],
+        correct: 1,
+        explanation: "The DOM (Document Object Model) is a programming interface that represents HTML documents as a tree structure that can be manipulated with JavaScript.",
+        details: [
+          "Tree structure of HTML elements",
+          "JavaScript can access and modify it",
+          "Methods: getElementById(), querySelector(), createElement()",
+          "Events: click, input, submit, etc.",
+          "Browser creates DOM when page loads"
+        ]
+      },
+      {
+        id: 12,
+        category: "Technical Vocabulary",
+        question: "What is 'refactoring' code?",
+        options: [
+          "Rewriting code from scratch",
+          "Improving code structure without changing functionality",
+          "Adding new features",
+          "Removing all comments"
+        ],
+        correct: 1,
+        explanation: "Refactoring is restructuring existing code to improve its readability, maintainability, or performance without changing its external behavior.",
+        details: [
+          "Improves code quality without changing behavior",
+          "Makes code cleaner and more maintainable",
+          "Examples: rename variables, extract functions, simplify logic",
+          "Should be done with tests to ensure no bugs introduced",
+          "Part of continuous improvement"
+        ]
+      },
+      {
+        id: 13,
+        category: "Performance",
+        question: "What does 'CDN' stand for?",
+        options: [
+          "Central Data Network",
+          "Content Delivery Network",
+          "Code Distribution Node",
+          "Cloud Database Network"
+        ],
+        correct: 1,
+        explanation: "A CDN (Content Delivery Network) is a network of servers distributed globally that deliver web content to users from the nearest server location.",
+        details: [
+          "Reduces latency by serving from nearby servers",
+          "Commonly used for: images, CSS, JavaScript libraries",
+          "Examples: Cloudflare, AWS CloudFront, Akamai",
+          "Improves load times and reduces bandwidth",
+          "Provides DDoS protection and caching"
+        ]
+      },
+      {
+        id: 14,
+        category: "Testing",
+        question: "What is 'unit testing'?",
+        options: [
+          "Testing the entire application",
+          "Testing individual components or functions",
+          "Testing on mobile devices",
+          "Testing user interface design"
+        ],
+        correct: 1,
+        explanation: "Unit testing involves testing individual components, functions, or modules in isolation to ensure they work correctly.",
+        details: [
+          "Tests smallest pieces of code (units)",
+          "Fast and automated",
+          "Frameworks: Jest, Mocha, JUnit, pytest",
+          "Should be independent and repeatable",
+          "Part of Test-Driven Development (TDD)"
+        ]
+      },
+      {
+        id: 15,
+        category: "Database & Backend",
+        question: "What does CRUD stand for?",
+        options: [
+          "Create, Read, Update, Delete",
+          "Connect, Run, Upload, Download",
+          "Code, Review, Update, Deploy",
+          "Copy, Rename, Upload, Destroy"
+        ],
+        correct: 0,
+        explanation: "CRUD represents the four basic operations for persistent storage: Create, Read, Update, and Delete.",
+        details: [
+          "Create: POST request, INSERT in SQL",
+          "Read: GET request, SELECT in SQL",
+          "Update: PUT/PATCH request, UPDATE in SQL",
+          "Delete: DELETE request, DELETE in SQL",
+          "Foundation of most database applications"
+        ]
+      },
+      {
+        id: 16,
+        category: "Technical Vocabulary",
+        question: "What is a 'pull request' (PR) in Git?",
+        options: [
+          "Downloading code from a repository",
+          "Requesting to merge your code into another branch",
+          "Asking for help with code",
+          "Pulling changes from remote to local"
+        ],
+        correct: 1,
+        explanation: "A pull request is a method of submitting code changes for review before merging them into the main codebase.",
+        details: [
+          "Allows team to review code before merging",
+          "Can discuss changes and suggest improvements",
+          "Common in GitHub, GitLab, Bitbucket",
+          "Best practices: small PRs, clear description, link issues",
+          "Approved PRs are merged into target branch"
+        ]
+      },
+      {
+        id: 17,
+        category: "Web Concepts",
+        question: "What does 'HTTPS' provide compared to 'HTTP'?",
+        options: [
+          "Faster loading speed",
+          "Better SEO only",
+          "Encrypted and secure connection",
+          "Colorful website design"
+        ],
+        correct: 2,
+        explanation: "HTTPS (HTTP Secure) encrypts data between the browser and server using SSL/TLS, protecting sensitive information from interception.",
+        details: [
+          "S stands for Secure",
+          "Uses SSL/TLS encryption",
+          "Protects passwords, credit cards, personal data",
+          "Required for modern web (browsers show warnings without it)",
+          "Also improves SEO rankings"
+        ]
+      },
+      {
+        id: 18,
+        category: "Technical Vocabulary",
+        question: "What is 'scalability' in software?",
+        options: [
+          "The size of the codebase",
+          "The ability to handle growing amounts of work",
+          "The number of programmers on a team",
+          "The visual design of the interface"
+        ],
+        correct: 1,
+        explanation: "Scalability is the capability of a system to handle increased load by adding resources (horizontal or vertical scaling).",
+        details: [
+          "Horizontal scaling: add more servers (scale out)",
+          "Vertical scaling: add more power to existing server (scale up)",
+          "Important for growing applications",
+          "Considerations: database, caching, load balancing",
+          "Cloud services make scaling easier"
+        ]
+      },
+      {
+        id: 19,
+        category: "Development Tools",
+        question: "What is 'npm' in Node.js development?",
+        options: [
+          "A programming language",
+          "A package manager for JavaScript",
+          "A text editor",
+          "A web browser"
+        ],
+        correct: 1,
+        explanation: "npm (Node Package Manager) is a package manager for JavaScript that allows developers to install, share, and manage project dependencies.",
+        details: [
+          "Stands for Node Package Manager",
+          "Commands: npm install, npm start, npm run",
+          "package.json: lists project dependencies",
+          "Largest software registry in the world",
+          "Alternative: yarn, pnpm"
+        ]
+      },
+      {
+        id: 20,
+        category: "Web Architecture",
+        question: "What does 'REST' mean in REST API?",
+        options: [
+          "Reduced External Server Technology",
+          "Representational State Transfer",
+          "Remote Execution of System Tasks",
+          "Real-time Event Streaming Technology"
+        ],
+        correct: 1,
+        explanation: "REST (Representational State Transfer) is an architectural style for designing networked applications using HTTP requests.",
+        details: [
+          "Uses standard HTTP methods: GET, POST, PUT, DELETE",
+          "Stateless: each request contains all needed info",
+          "Resource-based: URLs represent resources",
+          "Returns data in JSON or XML",
+          "Widely used for web APIs"
+        ]
+      },
+      {
+        id: 21,
+        category: "Technical Vocabulary",
+        question: "What is a 'callback' in JavaScript?",
+        options: [
+          "A phone call to a developer",
+          "A function passed as an argument to another function",
+          "An error message",
+          "A type of loop"
+        ],
+        correct: 1,
+        explanation: "A callback is a function passed as an argument to another function, which is then executed after some operation completes.",
+        details: [
+          "Used for asynchronous operations",
+          "Example: setTimeout(callback, 1000)",
+          "Common in: event handlers, AJAX requests",
+          "Can lead to 'callback hell' if nested too deeply",
+          "Modern alternative: Promises and async/await"
+        ]
+      },
+      {
+        id: 22,
+        category: "CSS & Styling",
+        question: "What does 'CSS preprocessor' mean?",
+        options: [
+          "A tool that compresses CSS files",
+          "A tool that extends CSS with variables and functions",
+          "A library for CSS animations",
+          "A CSS validator"
+        ],
+        correct: 1,
+        explanation: "A CSS preprocessor is a scripting language that extends CSS with variables, nesting, mixins, and functions, then compiles to regular CSS.",
+        details: [
+          "Popular ones: Sass, Less, Stylus",
+          "Features: variables, nesting, mixins, functions",
+          "Must be compiled to CSS before use",
+          "Improves code maintainability",
+          "Example: $primary-color: #667eea; (Sass variable)"
+        ]
+      },
+      {
+        id: 23,
+        category: "Security",
+        question: "What does 'authentication' mean?",
+        options: [
+          "Making a website look authentic",
+          "Verifying the identity of a user",
+          "Encrypting passwords",
+          "Creating user accounts"
+        ],
+        correct: 1,
+        explanation: "Authentication is the process of verifying that someone is who they claim to be, typically using credentials like username and password.",
+        details: [
+          "Common methods: password, biometrics, 2FA",
+          "Different from authorization (what you can do)",
+          "JWT (JSON Web Tokens) commonly used",
+          "OAuth: authentication protocol for third-party login",
+          "Always use HTTPS for authentication"
+        ]
+      },
+      {
+        id: 24,
+        category: "Performance",
+        question: "What is 'lazy loading'?",
+        options: [
+          "Slow internet connection",
+          "Loading content only when needed",
+          "Poorly optimized code",
+          "A type of caching"
+        ],
+        correct: 1,
+        explanation: "Lazy loading is a design pattern that delays loading of non-critical resources until they are needed, improving initial page load time.",
+        details: [
+          "Common for: images, videos, JavaScript modules",
+          "Loads content when user scrolls near it",
+          "Improves initial page load performance",
+          "Native HTML: loading='lazy' attribute",
+          "Reduces bandwidth usage"
+        ]
+      },
+      {
+        id: 25,
+        category: "Development Practices",
+        question: "What does 'DRY' stand for in programming?",
+        options: [
+          "Debug, Review, Yield",
+          "Don't Repeat Yourself",
+          "Deploy, Run, Yield",
+          "Dynamic Resource Yielding"
+        ],
+        correct: 1,
+        explanation: "DRY (Don't Repeat Yourself) is a principle that encourages reducing code duplication by abstracting repeated patterns.",
+        details: [
+          "Avoid duplicating code",
+          "Create reusable functions and components",
+          "Improves maintainability",
+          "Opposite: WET (Write Everything Twice)",
+          "Balance: don't over-abstract too early"
+        ]
+      },
+      {
+        id: 26,
+        category: "Web Concepts",
+        question: "What is 'CORS' in web development?",
+        options: [
+          "Code Optimization and Review System",
+          "Cross-Origin Resource Sharing",
+          "Central Object Reference Storage",
+          "Cascading Online Resource Structure"
+        ],
+        correct: 1,
+        explanation: "CORS (Cross-Origin Resource Sharing) is a security feature that controls how web pages from one domain can access resources from another domain.",
+        details: [
+          "Browser security mechanism",
+          "Prevents unauthorized cross-domain requests",
+          "Server must send appropriate headers",
+          "Common issue with APIs",
+          "Header: Access-Control-Allow-Origin: *"
+        ]
+      },
+      {
+        id: 27,
+        category: "Technical Vocabulary",
+        question: "What is a 'stack trace' in debugging?",
+        options: [
+          "A list of available technology stacks",
+          "A report showing the sequence of function calls leading to an error",
+          "A trace of network requests",
+          "A performance measurement tool"
+        ],
+        correct: 1,
+        explanation: "A stack trace is a report that shows the sequence of function calls that led to an error, helping developers identify where and why the error occurred.",
+        details: [
+          "Shows call stack at time of error",
+          "Includes: function names, line numbers, file names",
+          "Read from bottom (origin) to top (error point)",
+          "Essential for debugging",
+          "Available in browser DevTools console"
+        ]
+      },
+      {
+        id: 28,
+        category: "Agile & Methodology",
+        question: "What is 'continuous integration' (CI)?",
+        options: [
+          "Integrating new team members",
+          "Automatically testing and merging code changes frequently",
+          "Continuous user feedback",
+          "24/7 server uptime"
+        ],
+        correct: 1,
+        explanation: "Continuous Integration is a practice where developers frequently merge code changes into a central repository, followed by automated builds and tests.",
+        details: [
+          "Merge code multiple times per day",
+          "Automated tests run on each merge",
+          "Catches integration issues early",
+          "Tools: Jenkins, GitHub Actions, CircleCI, Travis CI",
+          "Part of CI/CD pipeline (CI + Continuous Deployment)"
+        ]
+      },
+      {
+        id: 29,
+        category: "Data Formats",
+        question: "What is JSON primarily used for?",
+        options: [
+          "Styling web pages",
+          "Exchanging data between applications",
+          "Creating animations",
+          "Compressing files"
+        ],
+        correct: 1,
+        explanation: "JSON (JavaScript Object Notation) is a lightweight data format used for storing and exchanging data between applications.",
+        details: [
+          "Human-readable text format",
+          "Based on JavaScript object syntax",
+          "Common in APIs (request/response)",
+          "Supports: objects, arrays, strings, numbers, booleans, null",
+          "Methods: JSON.parse() and JSON.stringify()"
+        ]
+      },
+      {
+        id: 30,
+        category: "Professional Communication",
+        question: "In a technical meeting, what does 'ETA' mean?",
+        options: [
+          "Error Testing Analysis",
+          "Estimated Time of Arrival (completion)",
+          "External Technology Application",
+          "Enhanced Testing Algorithm"
+        ],
+        correct: 1,
+        explanation: "ETA (Estimated Time of Arrival) refers to the expected time when a task, feature, or project will be completed.",
+        details: [
+          "Commonly asked: 'What's the ETA for this feature?'",
+          "Important for project planning",
+          "Should include buffer time for unexpected issues",
+          "Related terms: deadline, due date, delivery date",
+          "Be realistic when providing estimates"
+        ]
+      }
+    ];
+
+    // ========================================
+    // VARIABLES GLOBALES
+    // ========================================
+    let userAnswers = {};
+    let timerInterval;
+    let timeRemaining = 30 * 60; // 30 minutes en secondes
+    let timerRunning = false;
+    let timerPaused = false;
+
+    // ========================================
+    // ÉCHAPPER LE HTML
+    // ========================================
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // ========================================
+    // CRÉER LES PARTICULES
+    // ========================================
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 15 + 's';
+        particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    // ========================================
+    // TIMER
+    // ========================================
+    function startTimer() {
+      if (timerRunning) return;
+      
+      timerRunning = true;
+      timerPaused = false;
+      
+      document.getElementById('btn-start').style.display = 'none';
+      document.getElementById('btn-pause').style.display = 'flex';
+      document.getElementById('btn-stop').style.display = 'flex';
+      
+      timerInterval = setInterval(() => {
+        if (!timerPaused) {
+          timeRemaining--;
+          updateTimerDisplay();
+          
+          // Changer couleur selon temps restant
+          const timerContainer = document.getElementById('timer-container');
+          if (timeRemaining <= 300) { // 5 minutes
+            timerContainer.classList.add('danger');
+            timerContainer.classList.remove('warning');
+          } else if (timeRemaining <= 600) { // 10 minutes
+            timerContainer.classList.add('warning');
+            timerContainer.classList.remove('danger');
+          }
+          
+          if (timeRemaining <= 0) {
+            stopTimer();
+            alert('⏰ Temps écoulé ! Le quiz est terminé.');
+            showAllAnswers();
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerPaused = !timerPaused;
+      const btnPause = document.getElementById('btn-pause');
+      if (timerPaused) {
+        btnPause.innerHTML = '<i class="fas fa-play"></i> Reprendre';
+      } else {
+        btnPause.innerHTML = '<i class="fas fa-pause"></i> Pause';
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerPaused = false;
+      
+      document.getElementById('btn-start').style.display = 'flex';
+      document.getElementById('btn-pause').style.display = 'none';
+      document.getElementById('btn-stop').style.display = 'none';
+      
+      showAllAnswers();
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      document.getElementById('timer-display').textContent = display;
+    }
+
+    function showAllAnswers() {
+      document.querySelectorAll('.answer-details').forEach(detail => {
+        detail.classList.add('show');
+      });
+    }
+
+    // ========================================
+    // RENDRE LES QUESTIONS
+    // ========================================
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      
+      questionsData.forEach((q, index) => {
+        const questionCard = document.createElement('div');
+        questionCard.className = 'question-card';
+        questionCard.innerHTML = `
+          <span class="question-number">Question ${q.id}</span>
+          <span class="question-category">${q.category}</span>
+          <h3 class="question-text">${escapeHtml(q.question)}</h3>
+          
+          <div class="options">
+            ${q.options.map((option, i) => `
+              <div class="answer-option" 
+                   data-question="${q.id}" 
+                   data-answer="${i}"
+                   onclick="selectAnswer(${q.id}, ${i}, this)">
+                <span class="option-letter">${String.fromCharCode(65 + i)}.</span>
+                <span class="option-text">${escapeHtml(option)}</span>
+              </div>
+            `).join('')}
+          </div>
+          
+          <button class="btn-show-answer" onclick="toggleAnswer(${q.id})">
+            <i class="fas fa-eye"></i> Show Answer
+          </button>
+          
+          <div class="answer-details" id="answer-${q.id}">
+            <h4><i class="fas fa-lightbulb"></i> ${escapeHtml(q.explanation)}</h4>
+            <ul>
+              ${q.details.map(detail => `<li>${escapeHtml(detail)}</li>`).join('')}
+            </ul>
+            <p style="margin-top: 1rem; padding: 1rem; background: rgba(56, 239, 125, 0.1); border-radius: 10px;">
+              <strong>✅ Correct Answer:</strong> ${escapeHtml(q.options[q.correct])}
+            </p>
+          </div>
+        `;
+        
+        container.appendChild(questionCard);
+      });
+      
+      // Restaurer les réponses sauvegardées
+      restoreAnswers();
+    }
+
+    // ========================================
+    // SÉLECTIONNER UNE RÉPONSE
+    // ========================================
+    function selectAnswer(questionId, answerId, element) {
+      // Retirer la classe 'selected' de toutes les options de cette question
+      const questionCard = element.closest('.question-card');
+      questionCard.querySelectorAll('.answer-option').forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      
+      // Ajouter la classe 'selected' à l'option choisie
+      element.classList.add('selected');
+      
+      // Enregistrer la réponse
+      userAnswers[questionId] = answerId;
+      
+      // Sauvegarder dans le localStorage
+      localStorage.setItem('quizAnswersEnglish', JSON.stringify(userAnswers));
+      
+      // Vérifier la réponse
+      const question = questionsData.find(q => q.id === questionId);
+      if (answerId === question.correct) {
+        element.classList.add('correct');
+        element.classList.remove('incorrect');
+      } else {
+        element.classList.add('incorrect');
+        element.classList.remove('correct');
+        // Montrer la bonne réponse
+        const correctOption = questionCard.querySelector(`[data-answer="${question.correct}"]`);
+        correctOption.classList.add('correct');
+      }
+      
+      // Mettre à jour les statistiques
+      updateStats();
+    }
+
+    // ========================================
+    // AFFICHER/MASQUER LA RÉPONSE
+    // ========================================
+    function toggleAnswer(questionId) {
+      const answerDiv = document.getElementById(`answer-${questionId}`);
+      answerDiv.classList.toggle('show');
+    }
+
+    // ========================================
+    // RESTAURER LES RÉPONSES
+    // ========================================
+    function restoreAnswers() {
+      Object.keys(userAnswers).forEach(questionId => {
+        const answerId = userAnswers[questionId];
+        const option = document.querySelector(`[data-question="${questionId}"][data-answer="${answerId}"]`);
+        if (option) {
+          option.classList.add('selected');
+          
+          const question = questionsData.find(q => q.id === parseInt(questionId));
+          if (answerId === question.correct) {
+            option.classList.add('correct');
+          } else {
+            option.classList.add('incorrect');
+            const correctOption = option.closest('.question-card').querySelector(`[data-answer="${question.correct}"]`);
+            correctOption.classList.add('correct');
+          }
+        }
+      });
+    }
+
+    // ========================================
+    // METTRE À JOUR LES STATISTIQUES
+    // ========================================
+    function updateStats() {
+      const totalQuestions = questionsData.length;
+      const answeredQuestions = Object.keys(userAnswers).length;
+      
+      let correctAnswers = 0;
+      Object.keys(userAnswers).forEach(questionId => {
+        const question = questionsData.find(q => q.id === parseInt(questionId));
+        if (question && userAnswers[questionId] === question.correct) {
+          correctAnswers++;
+        }
+      });
+      
+      const percentage = answeredQuestions > 0 
+        ? Math.round((correctAnswers / answeredQuestions) * 100) 
+        : 0;
+      
+      document.getElementById('stat-total').textContent = totalQuestions;
+      document.getElementById('stat-answered').textContent = answeredQuestions;
+      document.getElementById('stat-correct').textContent = correctAnswers;
+      document.getElementById('stat-percentage').textContent = percentage + '%';
+      document.getElementById('progress-text').textContent = `${answeredQuestions}/${totalQuestions}`;
+    }
+
+    // ========================================
+    // RÉINITIALISER LE QUIZ
+    // ========================================
+    function resetQuiz() {
+      if (confirm('⚠️ Êtes-vous sûr de vouloir réinitialiser le quiz ? Toutes vos réponses seront effacées.')) {
+        userAnswers = {};
+        localStorage.removeItem('quizAnswersEnglish');
+        
+        // Réinitialiser le timer
+        clearInterval(timerInterval);
+        timeRemaining = 30 * 60;
+        timerRunning = false;
+        timerPaused = false;
+        updateTimerDisplay();
+        
+        document.getElementById('btn-start').style.display = 'flex';
+        document.getElementById('btn-pause').style.display = 'none';
+        document.getElementById('btn-stop').style.display = 'none';
+        
+        const timerContainer = document.getElementById('timer-container');
+        timerContainer.classList.remove('warning', 'danger');
+        
+        // Recharger la page
+        location.reload();
+      }
+    }
+
+    // ========================================
+    // EXPORTER LES RÉSULTATS EN JSON
+    // ========================================
+    function exportResults() {
+      const results = {
+        date: new Date().toISOString(),
+        totalQuestions: questionsData.length,
+        answeredQuestions: Object.keys(userAnswers).length,
+        answers: {}
+      };
+      
+      questionsData.forEach(q => {
+        const userAnswer = userAnswers[q.id];
+        results.answers[q.id] = {
+          question: q.question,
+          category: q.category,
+          userAnswer: userAnswer !== undefined ? q.options[userAnswer] : 'Non répondu',
+          correctAnswer: q.options[q.correct],
+          isCorrect: userAnswer === q.correct
+        };
+      });
+      
+      const blob = new Blob([JSON.stringify(results, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quiz-english-results-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ========================================
+    // TÉLÉCHARGER LE PDF
+    // ========================================
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      const totalQuestions = questionsData.length;
+      const answeredQuestions = Object.keys(userAnswers).length;
+      
+      let correctAnswers = 0;
+      Object.keys(userAnswers).forEach(questionId => {
+        const question = questionsData.find(q => q.id === parseInt(questionId));
+        if (question && userAnswers[questionId] === question.correct) {
+          correctAnswers++;
+        }
+      });
+      
+      const percentage = answeredQuestions > 0 
+        ? Math.round((correctAnswers / answeredQuestions) * 100) 
+        : 0;
+      
+      let yPosition = 20;
+      const pageHeight = doc.internal.pageSize.height;
+      const margin = 20;
+      const maxWidth = 170;
+      
+      function checkPageBreak(neededSpace) {
+        if (yPosition + neededSpace > pageHeight - margin) {
+          doc.addPage();
+          yPosition = 20;
+          return true;
+        }
+        return false;
+      }
+      
+      // En-tête
+      doc.setFontSize(22);
+      doc.setTextColor(102, 126, 234);
+      doc.text('Quiz Anglais Technique DWWM', 105, yPosition, { align: 'center' });
+      yPosition += 10;
+      
+      doc.setFontSize(14);
+      doc.setTextColor(118, 75, 162);
+      doc.text('Technical English - Complete Results', 105, yPosition, { align: 'center' });
+      yPosition += 15;
+      
+      // Statistiques
+      doc.setFontSize(16);
+      doc.setTextColor(56, 239, 125);
+      doc.text('Statistics', margin, yPosition);
+      yPosition += 10;
+      
+      doc.setFontSize(12);
+      doc.setTextColor(0, 0, 0);
+      doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, margin, yPosition);
+      yPosition += 8;
+      doc.text(`Total Questions: ${totalQuestions}`, margin, yPosition);
+      yPosition += 8;
+      doc.text(`Questions Answered: ${answeredQuestions}`, margin, yPosition);
+      yPosition += 8;
+      doc.text(`Correct Answers: ${correctAnswers}`, margin, yPosition);
+      yPosition += 8;
+      
+      if (percentage >= 75) {
+        doc.setTextColor(56, 239, 125);
+      } else if (percentage >= 50) {
+        doc.setTextColor(255, 165, 0);
+      } else {
+        doc.setTextColor(235, 51, 73);
+      }
+      doc.setFontSize(14);
+      doc.text(`Success Rate: ${percentage}%`, margin, yPosition);
+      yPosition += 15;
+      
+      // Questions et réponses
+      questionsData.forEach((question, index) => {
+        const userAnswerIndex = userAnswers[question.id];
+        const isAnswered = userAnswerIndex !== undefined;
+        const isCorrect = isAnswered && userAnswerIndex === question.correct;
+        
+        checkPageBreak(60);
+        
+        doc.setFontSize(12);
+        doc.setTextColor(102, 126, 234);
+        doc.text(`Question ${question.id} - ${question.category}`, margin, yPosition);
+        yPosition += 8;
+        
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        const questionLines = doc.splitTextToSize(question.question, maxWidth);
+        doc.text(questionLines, margin, yPosition);
+        yPosition += questionLines.length * 6 + 5;
+        
+        question.options.forEach((option, optIndex) => {
+          checkPageBreak(8);
+          
+          const letter = String.fromCharCode(65 + optIndex);
+          const prefix = `${letter}. `;
+          
+          if (optIndex === question.correct) {
+            doc.setTextColor(56, 239, 125);
+            doc.setFont(undefined, 'bold');
+          } else if (isAnswered && optIndex === userAnswerIndex) {
+            doc.setTextColor(235, 51, 73);
+            doc.setFont(undefined, 'bold');
+          } else {
+            doc.setTextColor(100, 100, 100);
+            doc.setFont(undefined, 'normal');
+          }
+          
+          const optionLines = doc.splitTextToSize(option, maxWidth - 10);
+          doc.text(prefix + optionLines[0], margin + 5, yPosition);
+          
+          if (optionLines.length > 1) {
+            for (let i = 1; i < optionLines.length; i++) {
+              yPosition += 6;
+              checkPageBreak(8);
+              doc.text(optionLines[i], margin + 12, yPosition);
+            }
+          }
+          
+          yPosition += 6;
+        });
+        
+        doc.setFont(undefined, 'normal');
+        yPosition += 3;
+        
+        checkPageBreak(15);
+        doc.setFontSize(10);
+        if (!isAnswered) {
+          doc.setTextColor(150, 150, 150);
+          doc.text('Not answered', margin, yPosition);
+        } else if (isCorrect) {
+          doc.setTextColor(56, 239, 125);
+          doc.text('Correct!', margin, yPosition);
+        } else {
+          doc.setTextColor(235, 51, 73);
+          doc.text('Incorrect', margin, yPosition);
+        }
+        yPosition += 8;
+        
+        checkPageBreak(25);
+        doc.setFontSize(10);
+        doc.setTextColor(102, 126, 234);
+        doc.text('Explanation:', margin, yPosition);
+        yPosition += 6;
+        
+        doc.setFontSize(9);
+        doc.setTextColor(50, 50, 50);
+        const explanationLines = doc.splitTextToSize(question.explanation, maxWidth);
+        doc.text(explanationLines, margin + 5, yPosition);
+        yPosition += explanationLines.length * 5 + 5;
+        
+        if (question.details && question.details.length > 0) {
+          const maxDetails = 3;
+          for (let i = 0; i < Math.min(maxDetails, question.details.length); i++) {
+            checkPageBreak(8);
+            doc.setTextColor(70, 70, 70);
+            const detailLines = doc.splitTextToSize(`• ${question.details[i]}`, maxWidth - 5);
+            doc.text(detailLines, margin + 5, yPosition);
+            yPosition += detailLines.length * 5 + 2;
+          }
+          
+          if (question.details.length > maxDetails) {
+            doc.setTextColor(150, 150, 150);
+            doc.text(`... and ${question.details.length - maxDetails} more details`, margin + 5, yPosition);
+            yPosition += 5;
+          }
+        }
+        
+        yPosition += 10;
+        
+        if (index < questionsData.length - 1) {
+          checkPageBreak(10);
+          doc.setDrawColor(200, 200, 200);
+          doc.line(margin, yPosition, 190, yPosition);
+          yPosition += 10;
+        }
+      });
+      
+      // Footer
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(150, 150, 150);
+        doc.text(
+          `Page ${i}/${totalPages} - English Quiz DWWM - ${new Date().toLocaleDateString('fr-FR')}`,
+          105,
+          pageHeight - 10,
+          { align: 'center' }
+        );
+      }
+      
+      doc.save(`quiz-english-results-${new Date().toISOString().split('T')[0]}.pdf`);
+      alert('✅ PDF downloaded successfully!');
+    }
+
+    // ========================================
+    // IMPRIMER LE QUIZ
+    // ========================================
+    function printQuiz() {
+      showAllAnswers();
+      window.print();
+    }
+
+    // ========================================
+    // INITIALISATION
+    // ========================================
+    document.addEventListener('DOMContentLoaded', function() {
+      // Charger les réponses sauvegardées
+      const savedAnswers = localStorage.getItem('quizAnswersEnglish');
+      if (savedAnswers) {
+        userAnswers = JSON.parse(savedAnswers);
+      }
+      
+      // Afficher l'année en cours
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+      
+      // Créer les particules
+      createParticles();
+      
+      // Afficher les questions
+      renderQuestions();
+      
+      // Mettre à jour les statistiques
+      updateStats();
+      
+      // Afficher le statut
+      setTimeout(() => {
+        const statusText = document.getElementById('status-text');
+        const statusDiv = document.getElementById('quiz-status');
+        
+        statusText.textContent = `${questionsData.length} questions loaded - Ready to start!`;
+        statusDiv.style.background = 'rgba(56, 239, 125, 0.2)';
+      }, 500);
+    });
+    
+    // Bouton retour en haut
+    const scrollBtn = document.getElementById("scrollTopBtn");
+
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 500) {
+        scrollBtn.style.display = "flex";
+      } else {
+        scrollBtn.style.display = "none";
+      }
+    });
+
+    scrollBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+
+</body>
+</html>
